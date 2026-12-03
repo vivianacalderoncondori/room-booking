@@ -1,45 +1,44 @@
-const LIBRARIES = ['npm', 'npm-dev', 'npm-optional', 'npm-peer', 'npm-bundled', 'core'];
-
 module.exports = {
   forbidden: [
     {
-      name: 'domain-must-be-isolated',
-      comment: 'Entities must not import use cases, adapters or infrastructure.',
+      name: 'core-no-adapters',
       severity: 'error',
-      from: { path: '^src/domain' },
-      to: { path: '^src/(application|adapters|infrastructure)' },
-    },
-    {
-      name: 'domain-no-libraries',
-      comment: 'Entities must not import any library or Node module.',
-      severity: 'error',
-      from: { path: '^src/domain' },
-      to: { dependencyTypes: LIBRARIES },
-    },
-    {
-      name: 'application-no-outer-layers',
-      comment: 'Use cases must not import adapters or infrastructure.',
-      severity: 'error',
-      from: { path: '^src/application' },
+      comment: 'El nucleo no importa adaptadores ni infraestructura',
+      from: { path: '^src/(domain|application)' },
       to: { path: '^src/(adapters|infrastructure)' },
     },
     {
-      name: 'application-no-libraries',
-      comment: 'Use cases must not import any library or Node module.',
+      name: 'core-no-libraries',
       severity: 'error',
-      from: { path: '^src/application' },
-      to: { dependencyTypes: LIBRARIES },
+      comment: 'El nucleo no importa librerias externas ni modulos de Node',
+      from: { path: '^src/(domain|application)' },
+      to: { dependencyTypes: ['npm', 'npm-dev', 'core'] },
     },
     {
-      name: 'adapters-no-infrastructure',
-      comment: 'Adapters must not import infrastructure.',
+      name: 'domain-no-application',
       severity: 'error',
-      from: { path: '^src/adapters' },
-      to: { path: '^src/infrastructure' },
+      from: { path: '^src/domain' },
+      to: { path: '^src/application' },
     },
+    {
+      name: 'inbound-adapters-isolated',
+      severity: 'error',
+      comment: 'Un adaptador de entrada no importa otros adaptadores',
+      from: { path: '^src/adapters/in/([^/]+)/' },
+      to: { path: '^src/adapters/', pathNot: '^src/adapters/in/$1/' },
+    },
+    {
+      name: 'outbound-adapters-isolated',
+      severity: 'error',
+      comment: 'Un adaptador de salida no importa otros adaptadores',
+      from: { path: '^src/adapters/out/([^/]+/[^/]+)/' },
+      to: { path: '^src/adapters/', pathNot: '^src/adapters/out/$1/' },
+    },
+    { name: 'no-circular', severity: 'error', from: {}, to: { circular: true } },
   ],
   options: {
-    tsConfig: { fileName: 'tsconfig.json' },
     doNotFollow: { path: 'node_modules' },
+    tsConfig: { fileName: 'tsconfig.json' },
+    tsPreCompilationDeps: true,
   },
 };
